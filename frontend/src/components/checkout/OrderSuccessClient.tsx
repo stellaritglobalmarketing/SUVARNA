@@ -84,6 +84,7 @@ export function OrderSuccessClient() {
       order_number: orderNumber,
       value: order.total_amount,
       quantity: order.items.reduce((sum, item) => sum + item.quantity, 0),
+      items: order.items.flatMap((item) => (item.product_slug ? [{ product_slug: item.product_slug, quantity: item.quantity }] : [])),
     });
   }, [order, orderNumber]);
 

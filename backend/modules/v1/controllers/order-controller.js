@@ -408,9 +408,11 @@ async function loadOrderDetail(where, params) {
     const order = orderRows[0];
 
     const [itemRows] = await db.query(
-        `SELECT product_id, product_variant_id, product_name, variant_name, sku, quantity, unit_price, total_price
-         FROM order_items
-         WHERE order_id = ?`,
+        `SELECT oi.product_id, oi.product_variant_id, oi.product_name, oi.variant_name, oi.sku, oi.quantity,
+                oi.unit_price, oi.total_price, p.slug AS product_slug
+         FROM order_items oi
+         LEFT JOIN products p ON p.id = oi.product_id
+         WHERE oi.order_id = ?`,
         [order.id]
     );
 
@@ -480,6 +482,8 @@ async function loadOrderDetail(where, params) {
         notes: order.notes,
         shipment,
         items: itemRows.map((i) => ({
+            // Matches the content_ids the storefront sends Meta for product views and add-to-cart.
+            product_slug: i.product_slug || null,
             product_name: i.product_name,
             variant_name: i.variant_name,
             sku: i.sku,

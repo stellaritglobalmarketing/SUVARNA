@@ -31,6 +31,8 @@ export interface ActivityEventData {
   quantity?: number;
   value?: number;
   order_number?: string;
+  /** Every product in a checkout or order, by slug, so Meta knows what was bought. Not sent to User Activity. */
+  items?: { product_slug: string; quantity: number }[];
 }
 
 /** Standard Meta events; the rest of the types are only for User Activity. */
@@ -214,6 +216,14 @@ function trackMeta(type: ActivityEventType, data: ActivityEventData) {
     params.content_ids = [data.product_slug];
     params.content_type = "product";
   }
+  if (data.items?.length) {
+    // One entry per product: two weights of the same honey are the same content id to Meta.
+    const quantities = new Map<string, number>();
+    for (const item of data.items) quantities.set(item.product_slug, (quantities.get(item.product_slug) ?? 0) + item.quantity);
+    params.content_ids = [...quantities.keys()];
+    params.contents = [...quantities].map(([id, quantity]) => ({ id, quantity }));
+    params.content_type = "product";
+  }
   if (data.label) params[type === "search" ? "search_string" : "content_name"] = data.label;
   if (data.value != null) {
     params.value = data.value;
@@ -258,7 +268,10 @@ function isImmediateRepeat(key: string): boolean {
   return repeat;
 }
 
-function sendToServer(type: ActivityEventType, data: ActivityEventData) {
+function sendToServer(type: ActivityEventType, fullData: ActivityEventData) {
+  // User Activity has no use for the item list; it's only for Meta.
+  const data = { ...fullData };
+  delete data.items;
   const { visitorKey, session } = currentVisit();
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (API_KEY) headers["api-key"] = API_KEY;

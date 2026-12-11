@@ -765,3 +765,12 @@ SET `image_url` = '/images/hero/kashmirs-finest-naturals.webp',
 WHERE `placement` = 'promo' AND `is_delete` = 0;
 
 INSERT IGNORE INTO `schema_migrations` (`filename`) VALUES ('028_promo_banner_finest_naturals.sql');
+
+
+-- --------------------------------------------------------------------------------------------
+-- 2026-12-10 · Turns on the Meta Pixel (dataset "Suvarna7 Pixel"). Same as typing the ID into
+-- Admin → Settings → Meta Pixel; can be run before or after deploying. Safe to run twice.
+-- --------------------------------------------------------------------------------------------
+
+INSERT INTO `store_settings` (`setting_key`, `setting_value`) VALUES ('meta_pixel_id', '2588851654955735')
+ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`);

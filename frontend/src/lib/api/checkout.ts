@@ -81,7 +81,15 @@ export interface OrderDetail {
   subtotal: number;
   shipping_amount: number;
   total_amount: number;
-  items: { product_name: string; variant_name: string; quantity: number; total_price: number; image_url: string | null }[];
+  items: {
+    /** Null when the product has since been deleted. */
+    product_slug: string | null;
+    product_name: string;
+    variant_name: string;
+    quantity: number;
+    total_price: number;
+    image_url: string | null;
+  }[];
 }
 
 export async function placeOrder(addressId: number, notes?: string): Promise<PlacedOrder> {

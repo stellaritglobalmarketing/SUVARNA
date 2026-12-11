@@ -82,7 +82,11 @@ export function CheckoutClient() {
   useEffect(() => {
     if (checkoutTracked.current || !(isCustomer || canCheckOutAsGuest) || pendingOrder || cartItems.length === 0) return;
     checkoutTracked.current = true;
-    track("begin_checkout", { value: cartSubtotal, quantity: cartItems.reduce((sum, line) => sum + line.quantity, 0) });
+    track("begin_checkout", {
+      value: cartSubtotal,
+      quantity: cartItems.reduce((sum, line) => sum + line.quantity, 0),
+      items: cartItems.map((line) => ({ product_slug: line.productSlug, quantity: line.quantity })),
+    });
   }, [isCustomer, canCheckOutAsGuest, pendingOrder, cartItems, cartSubtotal]);
 
   // Only someone who can't check out as a guest is sent to log in: the WhatsApp fallback, or an order this
